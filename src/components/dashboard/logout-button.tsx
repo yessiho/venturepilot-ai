@@ -4,36 +4,40 @@ import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 
 import { supabase } from "@/lib/auth/client";
+
 import { Button } from "@/components/ui/button";
 
-export default function LogoutButton() {
+type Props = {
+  fullWidth?: boolean;
+};
+
+export default function LogoutButton({
+  fullWidth = false,
+}: Props) {
   const router = useRouter();
 
-    async function handleLogout() {
-      console.log("Before logout");
+  async function handleLogout() {
+    await supabase.auth.signOut();
 
-      const { error } = await supabase.auth.signOut();
-
-      console.log("Logout error:", error);
-
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      console.log("Session after logout:", session);
-
-      router.replace("/login");
-      router.refresh();
-    }
+    router.replace("/login");
+    router.refresh();
+  }
 
   return (
     <Button
       variant="outline"
-      size="icon"
       onClick={handleLogout}
+      className={fullWidth ? "w-full" : ""}
+      size={fullWidth ? "default" : "icon"}
       title="Logout"
     >
       <LogOut className="h-4 w-4" />
+
+      {fullWidth && (
+        <span className="ml-2">
+          Logout
+        </span>
+      )}
     </Button>
   );
 }
