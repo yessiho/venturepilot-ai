@@ -1,20 +1,22 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/auth/server";
 import {
-  projectSchema,
   ProjectInput,
+  projectSchema,
 } from "@/lib/validations/project";
 
-export async function createProject(data: ProjectInput) {
-  const parsed = projectSchema.safeParse(data);
+export async function createProject(
+  values: ProjectInput
+) {
+  const parsed = projectSchema.safeParse(values);
 
   if (!parsed.success) {
     return {
       success: false,
-      error: "Invalid project data.",
+      error: "Invalid form data.",
     };
   }
 
@@ -27,21 +29,15 @@ export async function createProject(data: ProjectInput) {
   if (!user) {
     return {
       success: false,
-      error: "You must be logged in.",
+      error: "Unauthorized.",
     };
   }
 
   const { error } = await supabase
     .from("projects")
     .insert({
+      ...parsed.data,
       user_id: user.id,
-      name: parsed.data.name,
-      description: parsed.data.description,
-      industry: parsed.data.industry,
-      stage: parsed.data.stage,
-      target_market: parsed.data.target_market,
-      problem: parsed.data.problem,
-      solution: parsed.data.solution,
     });
 
   if (error) {
@@ -51,5 +47,10 @@ export async function createProject(data: ProjectInput) {
     };
   }
 
-  redirect("/projects");
+  revalidatePath("/projects");
+  revalidatePath("/dashboard");
+
+  return {
+    success: true,
+  };
 }

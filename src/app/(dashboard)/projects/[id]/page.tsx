@@ -4,6 +4,8 @@ import {
   ArrowLeft,
   Pencil,
   Trash2,
+  Sparkles,
+  FileText,
 } from "lucide-react";
 
 import { createClient } from "@/lib/auth/server";
@@ -52,8 +54,9 @@ export default async function ProjectDetailsPage({
   return (
     <div className="space-y-8">
       {/* Header */}
+
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <Button
             asChild
             variant="outline"
@@ -64,12 +67,35 @@ export default async function ProjectDetailsPage({
             </Link>
           </Button>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button asChild>
+              <Link
+                href={`/projects/${project.id}/generate`}
+              >
+                <Sparkles className="mr-2 h-4 w-4" />
+                Generate AI Report
+              </Link>
+            </Button>
+
             <Button
               asChild
               variant="secondary"
             >
-              <Link href={`/projects/${project.id}/edit`}>
+              <Link
+                href={`/projects/${project.id}/reports`}
+              >
+                <FileText className="mr-2 h-4 w-4" />
+                View Reports
+              </Link>
+            </Button>
+
+            <Button
+              asChild
+              variant="secondary"
+            >
+              <Link
+                href={`/projects/${project.id}/edit`}
+              >
                 <Pencil className="mr-2 h-4 w-4" />
                 Edit
               </Link>
@@ -96,11 +122,14 @@ export default async function ProjectDetailsPage({
         </div>
       </div>
 
-      {/* Content */}
+      {/* Project Summary */}
+
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Project Information</CardTitle>
+            <CardTitle>
+              Project Information
+            </CardTitle>
           </CardHeader>
 
           <CardContent className="space-y-4">
@@ -119,9 +148,7 @@ export default async function ProjectDetailsPage({
                 Stage
               </p>
 
-              <Badge>
-                {project.stage}
-              </Badge>
+              <Badge>{project.stage}</Badge>
             </div>
 
             <div>
@@ -140,7 +167,9 @@ export default async function ProjectDetailsPage({
 
         <Card>
           <CardHeader>
-            <CardTitle>Target Market</CardTitle>
+            <CardTitle>
+              Target Market
+            </CardTitle>
           </CardHeader>
 
           <CardContent>

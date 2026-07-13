@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { getStage } from "@/lib/project-stages";
 
 import {
   ResponsiveContainer,
@@ -24,6 +25,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+import ChartTooltip from "./chart-tooltip";
+
 type Props = {
   stageCounts: Record<string, number>;
   monthlyData: {
@@ -32,14 +35,7 @@ type Props = {
   }[];
 };
 
-const COLORS = [
-  "#f59e0b",
-  "#3b82f6",
-  "#8b5cf6",
-  "#22c55e",
-  "#ef4444",
-  "#06b6d4",
-];
+const ACCENT_COLOR = "#3b82f6";
 
 export default function ProjectCharts({
   stageCounts,
@@ -54,15 +50,35 @@ export default function ProjectCharts({
     })
   );
 
+  const total = data.reduce(
+    (sum, item) => sum + item.value,
+    0
+  );
+
+  const hasMonthlyData =
+    monthlyData.length > 0;
+
   function goToStage(stage: string) {
     router.push(
       `/projects?stage=${encodeURIComponent(stage)}`
     );
   }
 
+  if (data.length === 0) {
+    return (
+      <Card>
+        <CardContent className="flex h-80 items-center justify-center text-muted-foreground">
+          No analytics available yet.
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      {/* Stage Bar Chart */}
+      {/* ========================= */}
+      {/* Projects by Stage */}
+      {/* ========================= */}
 
       <Card>
         <CardHeader>
@@ -76,14 +92,27 @@ export default function ProjectCharts({
             width="100%"
             height="100%"
           >
-            <BarChart data={data}>
+            <BarChart
+              data={data}
+              barCategoryGap={30}
+              margin={{
+                top: 20,
+                right: 20,
+                left: 0,
+                bottom: 0,
+              }}
+            >
               <CartesianGrid strokeDasharray="3 3" />
 
               <XAxis dataKey="stage" />
 
               <YAxis allowDecimals={false} />
 
-              <Tooltip />
+              <Tooltip
+                content={
+                  <ChartTooltip total={total} />
+                }
+              />
 
               <Bar
                 dataKey="value"
@@ -96,13 +125,11 @@ export default function ProjectCharts({
                   }
                 }}
               >
-                {data.map((_, index) => (
+                {data.map((item) => (
                   <Cell
-                    key={index}
+                    key={item.stage}
                     fill={
-                      COLORS[
-                        index % COLORS.length
-                      ]
+                      getStage(item.stage).color
                     }
                   />
                 ))}
@@ -112,7 +139,9 @@ export default function ProjectCharts({
         </CardContent>
       </Card>
 
+      {/* ========================= */}
       {/* Pie Chart */}
+      {/* ========================= */}
 
       <Card>
         <CardHeader>
@@ -132,33 +161,45 @@ export default function ProjectCharts({
                 dataKey="value"
                 nameKey="stage"
                 outerRadius={110}
-                label
                 cursor="pointer"
+                animationDuration={700}
+                label={({
+                  stage,
+                  percent,
+                }: any) =>
+                  `${stage} ${(
+                    (percent ?? 0) * 100
+                  ).toFixed(0)}%`
+                }
                 onClick={(entry) => {
                   if (entry?.stage) {
                     goToStage(entry.stage);
                   }
                 }}
               >
-                {data.map((_, index) => (
+                {data.map((item) => (
                   <Cell
-                    key={index}
+                    key={item.stage}
                     fill={
-                      COLORS[
-                        index % COLORS.length
-                      ]
+                      getStage(item.stage).color
                     }
                   />
                 ))}
               </Pie>
 
-              <Tooltip />
+              <Tooltip
+                content={
+                  <ChartTooltip total={total} />
+                }
+              />
             </PieChart>
           </ResponsiveContainer>
         </CardContent>
       </Card>
 
+      {/* ========================= */}
       {/* Monthly Growth */}
+      {/* ========================= */}
 
       <Card className="lg:col-span-2">
         <CardHeader>
@@ -168,30 +209,79 @@ export default function ProjectCharts({
         </CardHeader>
 
         <CardContent className="h-96">
-          <ResponsiveContainer
-            width="100%"
-            height="100%"
-          >
-            <LineChart data={monthlyData}>
-              <CartesianGrid strokeDasharray="3 3" />
+          {!hasMonthlyData ? (
+            <div className="flex h-full items-center justify-center text-muted-foreground">
+              No monthly activity yet.
+            </div>
+          ) : (
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+            >
+              <LineChart
+                data={monthlyData}
+                margin={{
+                  top: 20,
+                  right: 20,
+                  left: 0,
+                  bottom: 0,
+                }}
+              >
+                <CartesianGrid strokeDasharray="3 3" />
 
-              <XAxis dataKey="month" />
+                <XAxis dataKey="month" />
 
-              <YAxis allowDecimals={false} />
+                <YAxis allowDecimals={false} />
 
-              <Tooltip />
+                <Tooltip
+                  content={({
+                    active,
+                    payload,
+                    label,
+                  }) => {
+                    if (
+                      !active ||
+                      !payload ||
+                      payload.length === 0
+                    ) {
+                      return null;
+                    }
 
-              <Line
-                type="monotone"
-                dataKey="projects"
-                stroke="#3b82f6"
-                strokeWidth={3}
-                dot={{ r: 5 }}
-                activeDot={{ r: 8 }}
-                animationDuration={800}
-              />
-            </LineChart>
-          </ResponsiveContainer>
+                    return (
+                      <div className="rounded-xl border bg-background p-4 shadow-xl">
+                        <p className="font-semibold">
+                          {label}
+                        </p>
+
+                        <p className="mt-2 text-sm">
+                          Projects Created:{" "}
+                          <span className="font-semibold">
+                            {payload[0].value}
+                          </span>
+                        </p>
+                      </div>
+                    );
+                  }}
+                />
+
+                <Line
+                  type="monotone"
+                  dataKey="projects"
+                  stroke={ACCENT_COLOR}
+                  strokeWidth={3}
+                  dot={{
+                    r: 5,
+                    fill: ACCENT_COLOR,
+                  }}
+                  activeDot={{
+                    r: 8,
+                    fill: ACCENT_COLOR,
+                  }}
+                  animationDuration={800}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          )}
         </CardContent>
       </Card>
     </div>
