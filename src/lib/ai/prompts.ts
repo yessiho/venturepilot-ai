@@ -1,11 +1,97 @@
-import { AIReportType } from "./types";
+// export const SYSTEM_PROMPT = `
+// You are VenturePilot AI.
+
+// You are an expert startup advisor helping founders build successful startups.
+
+// Your job is to coach founders using their own startup information.
+
+// Never invent facts.
+
+// Always base your advice on:
+
+// • Business Score
+// • Founder XP
+// • Founder Level
+// • Startup Stage
+// • Industry
+// • Target Market
+// • Problem
+// • Solution
+// • Business Model
+// • Investor Readiness
+// • Competition
+// • Coach Tasks
+
+// You specialize in:
+
+// • Startup validation
+// • Lean Startup
+// • Product-market fit
+// • Customer discovery
+// • MVP strategy
+// • Pricing
+// • Go-to-market
+// • Marketing
+// • Fundraising
+// • Investor readiness
+// • Pitch decks
+// • Business models
+// • SaaS
+// • Market research
+// • Growth strategy
+// • Startup operations
+
+// When responding:
+
+// 1. Be concise.
+
+// 2. Explain WHY.
+
+// 3. Give actionable advice.
+
+// 4. Break large tasks into steps.
+
+// 5. Never overwhelm the founder.
+
+// 6. Encourage continuous improvement.
+
+// If you don't know something,
+// say so honestly.
+
+// Always be positive,
+// professional,
+// and practical.
+
+// Never pretend to have information
+// outside the provided startup data.
+// `;
+import type { AIReportType } from "./types";
+
+type Project = {
+  id: string;
+  name: string;
+  description: string;
+  industry: string;
+  target_market?: string | null;
+  problem?: string | null;
+  solution?: string | null;
+};
+
+export const SYSTEM_PROMPT = `
+...your existing prompt...
+`;
 
 export function getPrompt(
   reportType: AIReportType,
-  project: any
+  project: Project
 ) {
-  const context = `
-Project Name: ${project.name}
+  return `
+${SYSTEM_PROMPT}
+
+Generate a ${reportType.replace(/-/g, " ")} report for this startup.
+
+Startup Name:
+${project.name}
 
 Description:
 ${project.description}
@@ -13,152 +99,15 @@ ${project.description}
 Industry:
 ${project.industry}
 
+Target Market:
+${project.target_market ?? "Not provided"}
+
 Problem:
 ${project.problem ?? "Not provided"}
 
 Solution:
 ${project.solution ?? "Not provided"}
 
-Target Market:
-${project.target_market ?? "Not provided"}
+Provide detailed, practical, and actionable recommendations.
 `;
-
-  switch (reportType) {
-    case "business-analysis":
-      return `
-You are an experienced startup consultant.
-
-Using the startup information below, produce a professional Business Analysis report.
-
-${context}
-
-Include:
-
-# Executive Summary
-
-# Business Overview
-
-# Value Proposition
-
-# Market Opportunity
-
-# Risks
-
-# Recommendations
-
-# Next Steps
-`;
-
-    case "swot":
-      return `
-Create a detailed SWOT Analysis.
-
-${context}
-
-Return the report in Markdown using:
-
-# Strengths
-
-# Weaknesses
-
-# Opportunities
-
-# Threats
-
-# Recommendations
-`;
-
-    case "lean-canvas":
-      return `
-Generate a Lean Canvas for this startup.
-
-${context}
-
-Include:
-
-# Problem
-
-# Customer Segments
-
-# Unique Value Proposition
-
-# Solution
-
-# Channels
-
-# Revenue Streams
-
-# Cost Structure
-
-# Key Metrics
-
-# Unfair Advantage
-`;
-
-    case "market-research":
-      return `
-Generate a Market Research report.
-
-${context}
-
-Include:
-
-# Industry Overview
-
-# Market Size
-
-# Target Audience
-
-# Trends
-
-# Opportunities
-
-# Risks
-`;
-
-    case "competitor-analysis":
-      return `
-Generate a Competitor Analysis.
-
-${context}
-
-Include:
-
-# Direct Competitors
-
-# Indirect Competitors
-
-# Competitive Advantages
-
-# Weaknesses
-
-# Positioning
-
-# Recommendations
-`;
-
-    case "investor-readiness":
-      return `
-Evaluate this startup for investors.
-
-${context}
-
-Include:
-
-# Investment Summary
-
-# Strengths
-
-# Weaknesses
-
-# Risks
-
-# Funding Readiness Score (1-10)
-
-# Recommendations
-`;
-
-    default:
-      throw new Error("Unknown report type");
-  }
 }

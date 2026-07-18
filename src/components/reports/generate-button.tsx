@@ -7,22 +7,25 @@ import { Button } from "@/components/ui/button";
 
 import { generateReportAction } from "@/actions/generate-report";
 
+import type { AIReportType } from "@/lib/ai/types";
+
 type Props = {
   projectId: string;
-  reportType: string;
+  reportType: AIReportType;
 };
 
 export default function GenerateButton({
   projectId,
   reportType,
 }: Props) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] =
+    useTransition();
 
   function handleClick() {
     startTransition(async () => {
       await generateReportAction(
         projectId,
-        reportType as any
+        reportType
       );
     });
   }

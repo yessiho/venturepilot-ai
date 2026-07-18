@@ -4,8 +4,16 @@ import { REPORT_TYPES } from "@/lib/report-types";
 
 import ReportTypeCard from "./report-type-card";
 
+type Project = {
+  id: string;
+  name: string;
+  description: string;
+  industry: string;
+  stage?: string | null;
+};
+
 type Props = {
-  project: any;
+  project: Project;
 };
 
 export default function ReportGenerator({

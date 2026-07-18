@@ -11,13 +11,23 @@ import {
 
 import GenerateButton from "./generate-button";
 
+type Project = {
+  id: string;
+  name: string;
+  description: string;
+  industry: string;
+  stage?: string | null;
+};
+
+type Report = {
+  id: string;
+  title: string;
+  description: string;
+};
+
 type Props = {
-  project: any;
-  report: {
-    id: string;
-    title: string;
-    description: string;
-  };
+  project: Project;
+  report: Report;
 };
 
 export default function ReportTypeCard({
@@ -25,14 +35,16 @@ export default function ReportTypeCard({
   report,
 }: Props) {
   return (
-    <Card className="transition-all hover:shadow-xl hover:border-primary">
+    <Card className="transition-all hover:border-primary hover:shadow-xl">
       <CardHeader>
         <div className="flex items-center gap-3">
           <div className="rounded-lg bg-primary/10 p-3">
             <Sparkles className="h-5 w-5 text-primary" />
           </div>
 
-          <CardTitle>{report.title}</CardTitle>
+          <CardTitle>
+            {report.title}
+          </CardTitle>
         </div>
       </CardHeader>
 
